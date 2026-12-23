@@ -54,3 +54,5 @@ main{position:relative;z-index:1}
 @media(max-width:760px){
   #message #printed{font-size:13px;line-height:1.4;max-height:78dvh;overflow:auto}
 }
+
+#cursor-sparks{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:3}

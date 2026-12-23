@@ -318,7 +318,7 @@ function startTyping(){
     if(typed>=total)clearInterval(typing);
   },32);
 }
-function assemblePaper(origin){
+function assemblePaper(origin,reverse=false){
   const target=printed.getBoundingClientRect(),style=getComputedStyle(printed);
   const font=style.fontSize+" "+style.fontFamily,lh=parseFloat(style.lineHeight);
   particleCtx.font=font;
@@ -367,7 +367,7 @@ function assemblePaper(origin){
     phase:rand(i+19)*Math.PI*2,life:.58+rand(i+60)*.22
   }));
   function animate(now){
-    const elapsed=clamp((now-begin)/duration);
+    const raw=clamp((now-begin)/duration),elapsed=reverse?1-raw:raw;
     particleCtx.clearRect(0,0,w,h);
     // Short ASCII trails travel through the same current.
     for(const q of streaks){
@@ -394,10 +394,10 @@ function assemblePaper(origin){
       particleCtx.fillText(bit.ch,x,y);
     }
     particleCtx.globalAlpha=1;
-    if(elapsed<1&&message.open)flight=requestAnimationFrame(animate);
+    if(raw<1&&message.open)flight=requestAnimationFrame(animate);
     else{
       particleCtx.clearRect(0,0,w,h);
-      message.classList.remove("assembling");startTyping();
+      if(reverse){message.close();}else{message.classList.remove("assembling");startTyping();}
     }
   }
   flight=requestAnimationFrame(animate);
@@ -415,13 +415,25 @@ letter.addEventListener("click",()=>{
   if(!reduced)paperTimer=setInterval(renderPaper,180);
   if(reduced)startTyping();else assemblePaper(origin);
 });
-document.querySelector("#close").addEventListener("click",()=>message.close());
+let returning=false;
+function returnLetter(){
+  if(returning)return;
+  if(reduced){message.close();return;}
+  returning=true;
+  clearInterval(typing);clearInterval(paperTimer);cancelAnimationFrame(flight);
+  const origin=letter.getBoundingClientRect();
+  message.classList.add("assembling");
+  assemblePaper(origin,true);
+}
+document.querySelector("#close").addEventListener("click",returnLetter);
+message.addEventListener("cancel",e=>{e.preventDefault();returnLetter();});
 message.addEventListener("close",()=>{
+  returning=false;
   clearInterval(typing);clearInterval(paperTimer);cancelAnimationFrame(flight);
   message.classList.remove("assembling");
   letterBorn=performance.now();letter.hidden=true;
 });
-message.addEventListener("click",e=>{if(e.target===message)message.close();});
+message.addEventListener("click",e=>{if(e.target===message)returnLetter();});
 
 
 
@@ -437,4 +449,50 @@ message.addEventListener("click",e=>{if(e.target===message)message.close();});
 
 
 
+
+
+
+/* Interactive ASCII sparks. */
+if(!reduced){
+  const sparksCanvas=document.createElement("canvas");
+  sparksCanvas.id="cursor-sparks";sparksCanvas.setAttribute("aria-hidden","true");
+  document.body.appendChild(sparksCanvas);
+  const sc=sparksCanvas.getContext("2d"),sparks=[];
+  function scatterSparks(x,y,amount){
+    for(let i=0;i<amount;i++){
+      const a=Math.random()*Math.PI*2,speed=12+Math.random()*46;
+      sparks.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-16,
+        born:performance.now(),life:380+Math.random()*460,
+        ch:".:+*"[Math.floor(Math.random()*4)]});
+    }
+    if(sparks.length>180)sparks.splice(0,sparks.length-180);
+  }
+  let px=-100,py=-100;
+  window.addEventListener("pointermove",e=>{
+    if(e.pointerType==="touch"&&e.buttons===0)return;
+    if(Math.hypot(e.clientX-px,e.clientY-py)<7)return;
+    px=e.clientX;py=e.clientY;scatterSparks(px,py,2);
+  });
+  window.addEventListener("pointerdown",e=>scatterSparks(e.clientX,e.clientY,14));
+  let prev=performance.now();
+  function drawSparks(now){
+    requestAnimationFrame(drawSparks);
+    const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+    if(sparksCanvas.width!==Math.round(w*dpr)||sparksCanvas.height!==Math.round(h*dpr)){
+      sparksCanvas.width=Math.round(w*dpr);sparksCanvas.height=Math.round(h*dpr);
+    }
+    const dt=Math.min(.04,(now-prev)/1000);prev=now;
+    sc.setTransform(dpr,0,0,dpr,0,0);sc.clearRect(0,0,w,h);
+    sc.font="bold 13px Consolas, monospace";sc.textAlign="center";
+    for(let i=sparks.length-1;i>=0;i--){
+      const p=sparks[i],age=(now-p.born)/p.life;
+      if(age>=1){sparks.splice(i,1);continue;}
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*2;p.vy+=dt*12;
+      sc.globalAlpha=(1-age)**1.4;
+      sc.fillStyle=age<.3?"#fff":"#ff9ac1";sc.fillText(p.ch,p.x,p.y);
+    }
+    sc.globalAlpha=1;
+  }
+  requestAnimationFrame(drawSparks);
+}
 
