@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>ASCII</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div id="frame">
+<button id="art" aria-label="Открыть конверт"><canvas id="canvas" aria-hidden="true"></canvas></button>
+<button id="letter" aria-label="Прочитать письмо" hidden></button>
+</div>
+</main>
+<dialog id="message" aria-label="Письмо">
+<button id="close" aria-label="Закрыть письмо">×</button>
+<pre id="printed"></pre><span id="caret" aria-hidden="true">▌</span>
+</dialog>
+<script src="card.js"></script>
+</body>
+</html>
+
+
+

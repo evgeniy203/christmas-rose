@@ -1,0 +1,56 @@
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:#000}
+body{overflow:hidden;font-family:Consolas,"Courier New",monospace}
+main{height:100vh;height:100dvh;display:grid;place-items:center}
+#frame{position:relative;width:min(96vw, calc(94vh * 1.55), 1250px);aspect-ratio:1.55}
+#art{display:block;width:100%;height:100%;padding:0;border:0;background:#000;cursor:pointer;touch-action:manipulation}
+#art:focus{outline:none}
+#art:focus-visible,#letter:focus-visible,#close:focus-visible{outline:1px solid #aaa;outline-offset:4px}
+canvas{display:block;width:100%;height:100%}
+#letter{position:absolute;border:0;background:transparent;padding:0;cursor:pointer}
+
+[hidden]{display:none!important}
+#message{position:fixed;background:#000;color:#eee;border:1px solid #666;width:min(620px,90vw);max-height:85dvh;padding:42px 28px 28px;box-shadow:0 0 35px #000;overflow:auto}
+#message::backdrop{background:#000b}
+#printed{display:inline;white-space:pre-wrap;overflow-wrap:anywhere;font:clamp(15px,2vw,19px)/1.6 Consolas,"Courier New",monospace;margin:0}
+#caret{color:#ff92b9;animation:blink 1s step-end infinite}
+#close{position:absolute;top:8px;right:12px;background:none;border:0;color:#aaa;font:24px Consolas,monospace;cursor:pointer}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#caret{animation:none}}
+
+
+#message{background:transparent;color:#eee;border:0;box-shadow:none;width:max-content;max-width:96vw;max-height:90dvh;padding:26px 0 0;overflow:auto}
+#printed{display:block;white-space:pre;overflow-wrap:normal;font:15px/1.45 Consolas,"Courier New",monospace;color:#f2f2f2}
+#caret{display:none}
+#close{top:0;right:0;font-size:20px}
+@media(max-width:480px){#printed{font-size:13px}}
+
+#printed{background:#000;font-size:18px}
+@media(max-width:480px){#printed{font-size:13px}}
+
+#message{overflow:visible}
+#message.assembling #printed{visibility:hidden}
+#particles{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none}
+#message:not(.assembling) #particles{display:none}
+
+#printed{background:transparent}
+#message::backdrop{background:#000e}
+
+#message.assembling::backdrop{background:transparent}
+
+#message #printed{transform:rotate(-8deg);transform-origin:center}
+#message:not(.assembling) #printed{animation:paper-float 3.6s ease-in-out infinite}
+@keyframes paper-float{
+  0%,100%{transform:rotate(-8deg) translateY(0)}
+  50%{transform:rotate(-7.4deg) translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #message:not(.assembling) #printed{animation:none}
+}
+
+#petals{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none}
+main{position:relative;z-index:1}
+#art{background:transparent}
+@media(max-width:760px){
+  #message #printed{font-size:13px;line-height:1.4;max-height:78dvh;overflow:auto}
+}
