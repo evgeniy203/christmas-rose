@@ -9,7 +9,12 @@
 </head>
 <body>
 <main>
-<div id="frame">
+<div id="tree-stage">
+  <canvas id="tree-image" width="600" height="900" role="img" aria-label="ASCII-ёлка"></canvas>
+  <button id="gift" aria-label="Открыть подарок" hidden></button>
+  <pre id="gift-guide" aria-hidden="true" hidden></pre>
+</div>
+<div id="frame" hidden>
 <button id="art" aria-label="Открыть конверт"><canvas id="canvas" aria-hidden="true"></canvas></button>
 <button id="letter" aria-label="Прочитать письмо" hidden></button>
 </div>
@@ -19,8 +24,19 @@
 <pre id="printed"></pre><span id="caret" aria-hidden="true">▌</span>
 </dialog>
 <script src="card.js"></script>
+<script src="tree-positions.js"></script>
+<script src="gift-opening.js"></script>
+<script src="tree.js"></script>
+<script src="ambient.js"></script>
 </body>
 </html>
+
+
+
+
+
+
+
 
 
 
